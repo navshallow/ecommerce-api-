@@ -3,3 +3,4 @@
 # basic security config
 # fix jwt token validation
 # add password encoding
+# product model and repo
