@@ -4,3 +4,4 @@
 # fix jwt token validation
 # add password encoding
 # product model and repo
+# fix product update bug
