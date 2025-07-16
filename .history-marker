@@ -9,3 +9,4 @@
 # cart item model
 # forgot to add remove from cart
 # working on checkout
+# fix transaction rollback
