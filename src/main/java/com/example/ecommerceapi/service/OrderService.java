@@ -42,8 +42,14 @@ public class OrderService {
         BigDecimal total = BigDecimal.ZERO;
 
         for (CartItem cartItem : cartItems) {
-            Product product = productRepository.findById(cartItem.getProduct().getId())
+            // lock row during checkout
+            Product product = productRepository.findByIdForUpdate(cartItem.getProduct().getId())
                     .orElseThrow(() -> new RuntimeException("Product not found"));
+            if (product.getStock() < cartItem.getQuantity()) {
+                throw new RuntimeException("Not enough stock");
+            }
+            product.setStock(product.getStock() - cartItem.getQuantity());
+            productRepository.save(product);
 
             OrderItem orderItem = new OrderItem();
             orderItem.setProduct(product);
