@@ -29,6 +29,14 @@ public class OrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public OrderResponse checkout(User user, String idempotencyKey) {
+        Order existing = orderRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
+        if (existing != null) {
+            if (!existing.getUser().getId().equals(user.getId())) {
+                throw new RuntimeException("Order already exists");
+            }
+            return toResponse(existing);
+        }
+
         List<CartItem> cartItems = cartItemRepository.findAllByUserId(user.getId());
         if (cartItems.isEmpty()) {
             throw new RuntimeException("Cart is empty");
