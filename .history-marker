@@ -15,3 +15,4 @@
 # edge case for out of stock
 # researching idempotency
 # idempotency key column
+# cleanup and refactoring
