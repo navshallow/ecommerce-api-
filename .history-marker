@@ -17,3 +17,4 @@
 # idempotency key column
 # cleanup and refactoring
 # dockerfile
+# docker-compose for postgres
