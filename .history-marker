@@ -18,3 +18,4 @@
 # cleanup and refactoring
 # dockerfile
 # docker-compose for postgres
+# started adding tests
