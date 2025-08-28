@@ -20,6 +20,7 @@ public class OrderService {
     private final ProductRepository productRepository;
 
     // TODO: add more error handling
+    // TODO: maybe add email confirmation after order?
 
     public OrderService(OrderRepository orderRepository, CartItemRepository cartItemRepository, ProductRepository productRepository) {
         this.orderRepository = orderRepository;
@@ -27,16 +28,22 @@ public class OrderService {
         this.productRepository = productRepository;
     }
 
+    // Transactional so everything rolls back if anything fails (learned this the hard way)
+    // rollback on failure
     @Transactional(rollbackFor = Exception.class)
     public OrderResponse checkout(User user, String idempotencyKey) {
+        // guard against double submit via same key (idempotency pattern)
         Order existing = orderRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
         if (existing != null) {
+            // Make sure the same user is requesting it
             if (!existing.getUser().getId().equals(user.getId())) {
                 throw new RuntimeException("Order already exists");
             }
+            // Return existing order if idempotency key matches
             return toResponse(existing);
         }
 
+        // need something in cart before making an order
         List<CartItem> cartItems = cartItemRepository.findAllByUserId(user.getId());
         if (cartItems.isEmpty()) {
             throw new RuntimeException("Cart is empty");
@@ -50,15 +57,19 @@ public class OrderService {
         BigDecimal total = BigDecimal.ZERO;
 
         for (CartItem cartItem : cartItems) {
-            // lock row during checkout
+            // lock row during checkout to prevent race conditions
+            // (pessimistic locking with SELECT FOR UPDATE)
             Product product = productRepository.findByIdForUpdate(cartItem.getProduct().getId())
                     .orElseThrow(() -> new RuntimeException("Product not found"));
+
+            // Validate stock before decrementing
             if (product.getStock() < cartItem.getQuantity()) {
                 throw new RuntimeException("Not enough stock");
             }
             product.setStock(product.getStock() - cartItem.getQuantity());
             productRepository.save(product);
 
+            // build order item off the cart entry
             OrderItem orderItem = new OrderItem();
             orderItem.setProduct(product);
             orderItem.setQuantity(cartItem.getQuantity());
@@ -70,7 +81,9 @@ public class OrderService {
 
         order.setTotalPrice(total);
         order.setStatus(OrderStatus.COMPLETED);
+        // only persist after all stock checks
         Order saved = orderRepository.save(order);
+        // clear cart so user starts fresh
         cartItemRepository.deleteAllByUserId(user.getId());
         return toResponse(saved);
     }

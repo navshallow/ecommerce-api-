@@ -32,11 +32,13 @@ public class AuthService {
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new RuntimeException("Username taken");
         }
+        // keep signup simple for now
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.USER);
         userRepository.save(user);
+        // issue token right after signup
         String token = jwtService.generateToken(user);
         return new AuthResponse(token);
     }
@@ -46,6 +48,7 @@ public class AuthService {
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                 request.getUsername(), request.getPassword()
         );
+        // rely on provider to throw on bad creds
         authenticationManager.authenticate(authToken);
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new RuntimeException("Invalid credentials"));

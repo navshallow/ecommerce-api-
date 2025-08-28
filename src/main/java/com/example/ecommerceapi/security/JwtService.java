@@ -25,6 +25,8 @@ public class JwtService {
     public String generateToken(User user) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + jwtExpirationMs);
+        // just username inside the token
+        // Using HS256 algorithm for signing
         return Jwts.builder()
                 .setSubject(user.getUsername())
                 .setIssuedAt(now)
@@ -34,11 +36,13 @@ public class JwtService {
     }
 
     public String extractUsername(String token) {
+        // pull subject out of jwt
         return extractClaim(token, Claims::getSubject);
     }
 
     public boolean isTokenValid(String token, User user) {
         final String username = extractUsername(token);
+        // also checks expiration
         return username.equals(user.getUsername()) && !isTokenExpired(token);
     }
 

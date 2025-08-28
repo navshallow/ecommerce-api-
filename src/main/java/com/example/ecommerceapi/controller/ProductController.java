@@ -25,11 +25,13 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Product> getById(@PathVariable("id") Long id) {
+        // basic fetch by id
         return ResponseEntity.ok(productService.getById(id));
     }
 
     @PostMapping
     public ResponseEntity<Product> create(@RequestBody @Valid ProductRequest request) {
+        // must be authed (security config)
         return ResponseEntity.ok(productService.create(request));
     }
 

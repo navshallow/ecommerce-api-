@@ -28,6 +28,7 @@ public class Product {
 
     @PrePersist
     public void onCreate() {
+        // quick timestamp
         this.createdAt = Instant.now();
     }
 

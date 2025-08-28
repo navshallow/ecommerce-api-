@@ -16,6 +16,7 @@ public class ProductService {
     }
 
     public List<Product> getAll() {
+        // no paging, just dump all
         return productRepository.findAll();
     }
 
@@ -24,6 +25,7 @@ public class ProductService {
     }
 
     public Product create(ProductRequest request) {
+        // no fancy validation here
         Product product = new Product();
         product.setName(request.getName());
         product.setDescription(request.getDescription());
@@ -34,6 +36,7 @@ public class ProductService {
 
     public Product update(Long id, ProductRequest request) {
         Product product = getById(id);
+        // overwrite whole record
         product.setName(request.getName());
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
@@ -43,6 +46,7 @@ public class ProductService {
 
     public void delete(Long id) {
         Product product = getById(id);
+        // hard delete for simplicity
         productRepository.delete(product);
     }
 }

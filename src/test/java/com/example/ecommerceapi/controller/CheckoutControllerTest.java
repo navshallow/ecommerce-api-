@@ -23,6 +23,7 @@ public class CheckoutControllerTest extends IntegrationTest {
         String token = registerAndGetToken();
         Long productId = createProduct(token, "{\"name\":\"Laptop\",\"description\":\"Light\",\"price\":1000.00,\"stock\":5}");
 
+        // add to cart
         mockMvc.perform(post("/api/cart/add")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -30,6 +31,7 @@ public class CheckoutControllerTest extends IntegrationTest {
                 .andExpect(status().isOk());
 
         String key = "key-" + UUID.randomUUID();
+        // first checkout
         MvcResult checkoutResult = mockMvc.perform(post("/api/orders/checkout")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -41,9 +43,11 @@ public class CheckoutControllerTest extends IntegrationTest {
         assertThat(order.getTotalPrice()).isEqualByComparingTo(new BigDecimal("2000.00"));
         Long orderId = order.getId();
 
+        // ensure stock was deducted
         Product afterCheckout = getProduct(productId);
         assertThat(afterCheckout.getStock()).isEqualTo(3);
 
+        // second checkout should reuse
         MvcResult secondCheckout = mockMvc.perform(post("/api/orders/checkout")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -62,6 +66,7 @@ public class CheckoutControllerTest extends IntegrationTest {
         String token = registerAndGetToken();
         Long productId = createProduct(token, "{\"name\":\"Cable\",\"description\":\"\",\"price\":10.00,\"stock\":1}");
 
+        // request more than stock
         mockMvc.perform(post("/api/cart/add")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)

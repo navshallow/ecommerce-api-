@@ -17,6 +17,7 @@ public class UserService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        // security flow uses this to grab user
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
@@ -27,6 +28,7 @@ public class UserService implements UserDetailsService {
     }
 
     public User save(User user) {
+        // basic passthrough save
         return userRepository.save(user);
     }
 }

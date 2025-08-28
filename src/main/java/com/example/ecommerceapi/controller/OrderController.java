@@ -30,12 +30,14 @@ public class OrderController {
     @PostMapping("/checkout")
     public ResponseEntity<OrderResponse> checkout(@AuthenticationPrincipal User user, @RequestBody @Valid CheckoutRequest request) {
         User current = userService.getByUsername(user.getUsername());
+        // idempotency key must come from client
         return ResponseEntity.ok(orderService.checkout(current, request.getIdempotencyKey()));
     }
 
     @GetMapping
     public ResponseEntity<List<OrderResponse>> listOrders(@AuthenticationPrincipal User user) {
         User current = userService.getByUsername(user.getUsername());
+        // only return orders for me
         return ResponseEntity.ok(orderService.getOrders(current));
     }
 }

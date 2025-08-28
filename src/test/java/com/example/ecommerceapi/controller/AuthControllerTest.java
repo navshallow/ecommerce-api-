@@ -16,6 +16,7 @@ public class AuthControllerTest extends IntegrationTest {
 
     @Test
     void shouldRegisterAndLogin() throws Exception {
+        // randomize username so tests don't collide
         String username = "user_" + UUID.randomUUID();
         String password = "password123";
 

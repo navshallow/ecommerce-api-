@@ -35,10 +35,12 @@ public class Order {
 
     @PrePersist
     public void onCreate() {
+        // set created timestamp
         this.createdAt = Instant.now();
     }
 
     public void addItem(OrderItem item) {
+        // sync both sides
         items.add(item);
         item.setOrder(this);
     }

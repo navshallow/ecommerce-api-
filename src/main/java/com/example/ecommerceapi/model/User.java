@@ -32,6 +32,7 @@ public class User implements UserDetails {
 
     @PrePersist
     public void onCreate() {
+        // stamp created time when saving
         this.createdAt = Instant.now();
     }
 

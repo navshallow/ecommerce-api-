@@ -23,6 +23,7 @@ public class ProductControllerTest extends IntegrationTest {
     void shouldDoProductCrud() throws Exception {
         String token = registerAndGetToken();
 
+        // create product
         String body = "{\"name\":\"Phone\",\"description\":\"Cool\",\"price\":499.99,\"stock\":5}";
         MvcResult createResult = mockMvc.perform(post("/api/products")
                         .header("Authorization", "Bearer " + token)
@@ -40,6 +41,7 @@ public class ProductControllerTest extends IntegrationTest {
         Product fetched = objectMapper.readValue(getResult.getResponse().getContentAsString(), Product.class);
         assertThat(fetched.getName()).isEqualTo("Phone");
 
+        // update product
         String updateBody = "{\"name\":\"Phone\",\"description\":\"Updated\",\"price\":599.99,\"stock\":9}";
         MvcResult updateResult = mockMvc.perform(put("/api/products/" + created.getId())
                         .header("Authorization", "Bearer " + token)
@@ -55,6 +57,7 @@ public class ProductControllerTest extends IntegrationTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 
+        // fetch should now fail
         mockMvc.perform(get("/api/products/" + created.getId()))
                 .andExpect(status().isBadRequest());
     }

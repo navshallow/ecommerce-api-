@@ -32,6 +32,7 @@ public class CartController {
     @PostMapping("/add")
     public ResponseEntity<Void> add(@AuthenticationPrincipal User user, @RequestBody @Valid CartItemRequest request) {
         User current = userService.getByUsername(user.getUsername());
+        // assumes auth header already checked
         cartService.addToCart(current, request.getProductId(), request.getQuantity());
         return ResponseEntity.ok().build();
     }
@@ -39,6 +40,7 @@ public class CartController {
     @PostMapping("/remove")
     public ResponseEntity<Void> remove(@AuthenticationPrincipal User user, @RequestBody @Valid CartItemRequest request) {
         User current = userService.getByUsername(user.getUsername());
+        // remove instead of decrement
         cartService.removeFromCart(current, request.getProductId());
         return ResponseEntity.ok().build();
     }
