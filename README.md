@@ -10,6 +10,8 @@ Simple Spring Boot mini e-commerce API with JWT auth, product catalog, cart, che
 - JUnit 5 + Testcontainers
 - Swagger UI at `/swagger-ui.html`
 
+Swagger docs live at http://localhost:8080/swagger-ui.html once the app is up.
+
 ## Running locally
 ```bash
 # Build and run with Docker
